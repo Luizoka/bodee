@@ -1,10 +1,11 @@
-/* global chrome, document */
+/* global chrome, document, URL */
 import { queryInvoicesByAccount } from './invoice-query.js';
 
 const MOCK_MODE = globalThis.__BODEE_MOCK_MODE__ === true;
 let mockRequest;
 const status = document.querySelector('#session-status');
 const openPortal = document.querySelector('#open-portal');
+const siteChangedNotice = document.querySelector('#site-changed-notice');
 const loadAccounts = document.querySelector('#load-accounts');
 const invoiceSection = document.querySelector('#invoices-section');
 const accounts = document.querySelector('#accounts');
@@ -33,6 +34,15 @@ const message = document.querySelector('#message');
 const popupStateStorageKey = 'bode.popup-state';
 const downloadJobStorageKey = 'bode.download-job';
 const downloadQueueMinimizedStorageKey = 'bode.download-queue-minimized';
+// Desde 10/11 a Equatorial redireciona /siteantigo/ para o novo site, onde a
+// sessão que o BODEE usa não existe mais.
+const EQUATORIAL_PORTAL_ORIGINS = new Set([
+  'https://pa.equatorialenergia.com.br',
+  'https://pi.equatorialenergia.com.br',
+  'https://al.equatorialenergia.com.br',
+  'https://ap.equatorialenergia.com.br',
+  'https://ma.equatorialenergia.com.br',
+]);
 let invoicesByAccount = new Map();
 let accountsById = new Map();
 let downloadJob;
@@ -109,6 +119,10 @@ async function refreshStatus() {
       return;
     }
     setCompactPopup(true);
+    if (await isOnEquatorialPortal()) {
+      showSiteChangedNotice();
+      return;
+    }
     status.textContent = 'Faça login no portal da Equatorial para suas contas aparecerem.'; status.className = 'status disconnected'; loadAccounts.disabled = true;
     openPortal.hidden = false;
   } catch (error) {
@@ -116,6 +130,20 @@ async function refreshStatus() {
     status.textContent = 'Não foi possível verificar a sessão da Equatorial.'; status.className = 'status disconnected'; openPortal.hidden = false;
     showMessage(error.message, 'error');
   }
+}
+
+async function isOnEquatorialPortal() {
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    if (!tab?.url) return false;
+    return EQUATORIAL_PORTAL_ORIGINS.has(new URL(tab.url).origin);
+  } catch { return false; }
+}
+
+function showSiteChangedNotice() {
+  status.textContent = 'Portal antigo indisponível.'; status.className = 'status disconnected'; loadAccounts.disabled = true;
+  openPortal.hidden = true;
+  siteChangedNotice.hidden = false;
 }
 
 function setCompactPopup(compact) {

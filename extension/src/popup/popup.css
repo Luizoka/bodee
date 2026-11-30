@@ -80,4 +80,9 @@ button.queue-cancel:disabled { color: #94a3b8; cursor: default; text-decoration:
 .download-progress.is-minimized progress, .download-progress.is-minimized .download-queue-items { display: none; }
 .download-progress.is-complete .queue-toggle { display: none; }
 .mascot { position: absolute; right: -12px; bottom: -12px; z-index: -1; width: 76px; opacity: .07; pointer-events: none; }
+.site-changed-notice { margin: 10px 0 4px; padding: 10px 12px; border: 1px solid #fcd34d; border-radius: 7px; color: #78350f; background: #fffbeb; font-size: 12px; line-height: 1.4; }
+.site-changed-notice[hidden] { display: none; }
+.site-changed-notice strong { display: block; margin-bottom: 4px; font-size: 13px; }
+.site-changed-notice p { margin: 0; }
+.site-changed-notice .dev-contact { display: inline; margin: 0; font-size: inherit; color: #1d4ed8; }
 @keyframes spin { to { transform: rotate(360deg); } }
